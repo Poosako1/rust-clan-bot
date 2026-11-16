@@ -2583,6 +2583,18 @@ async def synchronize_moderator_roster(guild: discord.Guild) -> tuple[int, int]:
                 except (discord.NotFound, discord.Forbidden):
                     pass
         await update_all_moderator_blocks(guild, roster)
+
+    # VIS-каналы относятся к тем же актуальным блокам модераторов.
+    # Обновляем их сразу после изменения роли/ручной синхронизации,
+    # а не ждём следующего почасового прохода.
+    if vis_config(guild.id) is not None:
+        try:
+            await synchronize_vis_hub(guild)
+        except Exception as e:
+            print(
+                f"Не удалось сразу обновить VIS-каналы модераторов {guild.id}: {short_error(e)}",
+                flush=True,
+            )
     return len(moderators), len(players)
 
 
